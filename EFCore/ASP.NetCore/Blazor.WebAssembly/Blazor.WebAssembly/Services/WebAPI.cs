@@ -27,7 +27,7 @@ public class WebAPI: IWebAPI {
             return response.IsSuccessStatusCode ? ("Success", await response.Content.ReadFromJsonAsync<UserModel>())
                 : response.StatusCode == HttpStatusCode.Unauthorized ? ("Unauthorized", null) : ("Failed", null);
         }
-        catch (Exception e) {
+        catch {
             return ("Failed", null);
         }
     }

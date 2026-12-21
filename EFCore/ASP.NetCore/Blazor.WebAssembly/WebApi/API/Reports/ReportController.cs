@@ -34,7 +34,7 @@ public class ReportController : ControllerBase {
             var queryParam = Request.Query["sortProperty"];
             SortProperty[] result = new SortProperty[queryParam.Count];
             for(int i = 0; i < queryParam.Count; i++) {
-                string[] paramData = queryParam[i].Split(",");
+                string[] paramData = queryParam[i]!.Split(",");
                 result[i] = new SortProperty(paramData[0], (SortingDirection)Enum.Parse(typeof(SortingDirection), paramData[1]));
             }
             return result;
