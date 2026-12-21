@@ -19,13 +19,13 @@ namespace WindowsFormsApplication {
 			objectSpaceProvider = ((MainForm)MdiParent).ObjectSpaceProvider;
 			securedObjectSpace = objectSpaceProvider.CreateObjectSpace();
 			employeeBindingSource.DataSource = securedObjectSpace.GetObjects<Employee>();
-			newBarButtonItem.Enabled = security.CanCreate<Employee>();
+			newBarButtonItem.Enabled = security.CanCreate<Employee>(securedObjectSpace);
 			protectedContentTextEdit = new RepositoryItemProtectedContentTextEdit();
 		}
 		private void GridView_CustomRowCellEdit(object sender, CustomRowCellEditEventArgs e) {
 			string fieldName = e.Column.FieldName;
             object targetObject = employeeGridView.GetRow(e.RowHandle);
-            if (!security.CanRead(targetObject, fieldName)) {
+            if (!security.CanRead(securedObjectSpace, targetObject, fieldName)) {
 				e.RepositoryItem = protectedContentTextEdit;
 			}
 		}
@@ -46,7 +46,7 @@ namespace WindowsFormsApplication {
 			}
 		}
 		private void EmployeeGridView_FocusedRowObjectChanged(object sender, FocusedRowObjectChangedEventArgs e) {
-			deleteBarButtonItem.Enabled = security.CanDelete(e.Row);
+			deleteBarButtonItem.Enabled = security.CanDelete(securedObjectSpace, e.Row);
 		}
 		private void NewBarButtonItem_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e) {
 			CreateDetailForm();
