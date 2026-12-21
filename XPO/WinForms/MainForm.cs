@@ -3,8 +3,8 @@ using DevExpress.ExpressApp.Security;
 
 namespace WindowsFormsApplication {
     public partial class MainForm : DevExpress.XtraBars.Ribbon.RibbonForm {
-        public SecurityStrategyComplex Security { get; set; }
-        public IObjectSpaceProvider ObjectSpaceProvider { get; set; }
+        public SecurityStrategyComplex Security { get; }
+        public IObjectSpaceProvider ObjectSpaceProvider { get; }
         public MainForm(SecurityStrategyComplex security, IObjectSpaceProvider objectSpaceProvider) {
             InitializeComponent();
             Security = security;

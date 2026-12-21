@@ -23,7 +23,8 @@ namespace WebAPI.API {
         public IActionResult CanCreate(string typeName) {
             var strategy = (SecurityStrategy)_securityProvider.GetSecurity();
             var objectType = strategy.TypesInfo.PersistentTypes.First(info => info.Name == typeName).Type;
-            return Ok(strategy.CanCreate(objectType));
+            using var objectSpace = _securedObjectSpaceFactory.CreateObjectSpace(objectType);
+            return Ok(strategy.CanCreate(objectType, objectSpace));
         }
 
         [HttpGet("AuthorPhoto/{postId}")]

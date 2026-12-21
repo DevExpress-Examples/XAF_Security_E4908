@@ -1,16 +1,19 @@
-﻿using DevExpress.ExpressApp.DC;
+﻿using DevExpress.ExpressApp;
+using DevExpress.ExpressApp.DC;
 using DevExpress.ExpressApp.Security;
 
 public class PermissionHelper {
 	SecurityStrategyComplex Security { get; set; }
-	public PermissionHelper(SecurityStrategyComplex security) {
+	IObjectSpace ObjectSpace { get; set; }
+	public PermissionHelper(SecurityStrategyComplex security, IObjectSpace objectSpace) {
 		Security = security;
+		ObjectSpace = objectSpace;
 	}
 	public ObjectPermission CreateObjectPermission(ITypeInfo typeInfo, object entity) {
 		ObjectPermission objectPermission = new ObjectPermission();
 		objectPermission.Key = typeInfo.KeyMember.GetValue(entity).ToString();
-		objectPermission.Write = Security.CanWrite(entity);
-		objectPermission.Delete = Security.CanDelete(entity);
+		objectPermission.Write = Security.CanWrite(ObjectSpace, entity);
+		objectPermission.Delete = Security.CanDelete(ObjectSpace, entity);
 		IEnumerable<IMemberInfo> members = GetPersistentMembers(typeInfo);
 		foreach(IMemberInfo member in members) {
 			MemberPermission memberPermission = CreateMemberPermission(entity, member);
@@ -20,8 +23,8 @@ public class PermissionHelper {
 	}
 	public MemberPermission CreateMemberPermission(object entity, IMemberInfo member) {
 		return new MemberPermission {
-			Read = Security.CanRead(entity, member.Name),
-			Write = Security.CanWrite(entity, member.Name)
+			Read = Security.CanRead(ObjectSpace, entity, member.Name),
+			Write = Security.CanWrite(ObjectSpace, entity, member.Name)
 		};
 	}
 	private static IEnumerable<IMemberInfo> GetPersistentMembers(ITypeInfo typeInfo) {
@@ -30,10 +33,10 @@ public class PermissionHelper {
 	public TypePermission CreateTypePermission(ITypeInfo typeInfo) {
 		Type type = typeInfo.Type;
 		TypePermission typePermission = new TypePermission();
-		typePermission.Create = Security.CanCreate(type);
+		typePermission.Create = Security.CanCreate(type, ObjectSpace);
 		IEnumerable<IMemberInfo> members = GetPersistentMembers(typeInfo);
 		foreach(IMemberInfo member in members) {
-			bool writePermission = Security.CanWrite(type, member.Name);
+			bool writePermission = Security.CanWrite(type, ObjectSpace, member.Name);
 			typePermission.Data.Add(member.Name, writePermission);
 		}
 		return typePermission;

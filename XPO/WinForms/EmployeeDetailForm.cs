@@ -31,7 +31,7 @@ namespace WindowsFormsApplication {
 			}
 			else {
 				employee = securedObjectSpace.GetObject(employee);
-				deleteBarButtonItem.Enabled = security.CanDelete(employee);
+				deleteBarButtonItem.Enabled = security.CanDelete(securedObjectSpace, employee);
 			}
 			employeeBindingSource.DataSource = employee;
 			AddControls();
@@ -47,11 +47,11 @@ namespace WindowsFormsApplication {
             layout.Text = caption;
             Type type = targetObject.GetType();
             BaseEdit control;
-			if(security.CanRead(targetObject, memberName)) {
+			if(security.CanRead(securedObjectSpace, targetObject, memberName)) {
 				control = GetControl(type, memberName);
 				if(control != null) {
 					control.DataBindings.Add(new Binding("EditValue", employeeBindingSource, memberName, true, DataSourceUpdateMode.OnPropertyChanged));
-					control.Enabled = security.CanWrite(targetObject, memberName);
+					control.Enabled = security.CanWrite(securedObjectSpace, targetObject, memberName);
 				}
 			}
 			else {
