@@ -14,7 +14,7 @@ namespace MvcApplication.Controllers {
 		public IActionResult Index() {
 			using(IObjectSpace objectSpace = securityProvider.ObjectSpaceProvider.CreateObjectSpace()) {
 				ITypeInfo typeInfo = objectSpace.TypesInfo.PersistentTypes.FirstOrDefault(t => t.Name == typeof(Employee).Name);
-				PermissionHelper permissionHelper = new PermissionHelper(securityProvider.Security);
+				PermissionHelper permissionHelper = new PermissionHelper(securityProvider.Security, objectSpace);
 				TypePermission typePermission = permissionHelper.CreateTypePermission(typeInfo);
 				return View(typePermission);
 			}

@@ -8,18 +8,10 @@
     <PackageReference Include="DevExpress.ExpressApp.Security.Xpo" Version="26.2.3" />
     <PackageReference Include="DevExpress.Persistent.BaseImpl.Xpo" Version="26.2.3" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.16" />
-    <PackageReference Include="Microsoft.AspNetCore" Version="2.3.15" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.Cookies" Version="2.3.15" />
-    <PackageReference Include="Microsoft.AspNetCore.CookiePolicy" Version="2.3.15" />
-    <PackageReference Include="Microsoft.AspNetCore.HttpsPolicy" Version="2.3.15" />
-    <PackageReference Include="Microsoft.AspNetCore.StaticFiles" Version="2.3.15" />
     <PackageReference Include="DevExtreme.AspNet.Core" Version="26.2.3" />
     <PackageReference Include="DevExtreme.AspNet.Data" Version="6.0.0" />
   
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
-  </ItemGroup>
-  <ItemGroup>
-    <DotNetCliToolReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Tools" Version="2.0.3" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\BusinessObjectsLibrary\BusinessObjectsLibrary.csproj" />

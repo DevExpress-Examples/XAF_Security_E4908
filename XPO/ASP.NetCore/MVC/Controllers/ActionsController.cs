@@ -17,7 +17,7 @@ namespace MvcApplication.Controllers {
 		public ActionResult GetPermissions(List<Guid> keys, string typeName) {
 			ActionResult result = NoContent();
 			using(IObjectSpace objectSpace = securityProvider.ObjectSpaceProvider.CreateObjectSpace()) {
-				PermissionHelper permissionHelper = new PermissionHelper(securityProvider.Security);
+				PermissionHelper permissionHelper = new PermissionHelper(securityProvider.Security, objectSpace);
 				ITypeInfo typeInfo = objectSpace.TypesInfo.PersistentTypes.FirstOrDefault(t => t.Name == typeName);
 				if(typeInfo != null) {
 					IList entityList = objectSpace.GetObjects(typeInfo.Type, new InOperator(typeInfo.KeyMember.Name, keys));
