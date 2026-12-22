@@ -6,8 +6,8 @@ This example demonstrates how to access data protected by the [Security System](
  
 ## Prerequisites
 
-- [Visual Studio 2022 v17.0+](https://visualstudio.microsoft.com/vs/)
-- [.NET SDK 6.0+](https://dotnet.microsoft.com/download/dotnet-core)
+- [Visual Studio 2026](https://visualstudio.microsoft.com/vs/)
+- [.NET SDK 11.0+](https://dotnet.microsoft.com/download/dotnet-core)
 - [Download and run our Unified Component Installer](https://www.devexpress.com/Products/Try/) or add [NuGet feed URL](https://docs.devexpress.com/GeneralInformation/116042/installation/install-devexpress-controls-using-nuget-packages/obtain-your-nuget-feed-url) to Visual Studio NuGet feeds.
   
   *We recommend that you select all products when you run the DevExpress installer. It will register local NuGet package sources and item / project templates required for these tutorials. You can uninstall unnecessary components later.*
@@ -20,12 +20,12 @@ This example demonstrates how to access data protected by the [Security System](
 
 ## Step 1. Initialization. Create a Secured Data Store and Set Authentication Options
 
-1. Create a new .NET 6 console application or use an existing application.
+1. Create a new .NET 11 console application or use an existing application.
 2. Add DevExpress NuGet packages to your project:
 
     ```xml
-    <PackageReference Include="DevExpress.ExpressApp.EFCore" Version="22.2.3" />
-    <PackageReference Include="DevExpress.Persistent.BaseImpl.EFCore" Version="22.2.3" />
+    <PackageReference Include="DevExpress.ExpressApp.EFCore" Version="26.2.3" />
+    <PackageReference Include="DevExpress.Persistent.BaseImpl.EFCore" Version="26.2.3" />
     ```
 3. Install Entity Framework Core, as described in the [Installing Entity Framework Core](https://docs.microsoft.com/en-us/ef/core/get-started/overview/install) article.
 4. Open the application configuration file (_App.config__. Add the following line to this file.
@@ -65,7 +65,7 @@ This example demonstrates how to access data protected by the [Security System](
         using (var objectSpaceProvider = new EFCoreObjectSpaceProvider<ApplicationDbContext>(typesInfo, connectionString,
     (builder, connectionString) => builder.UseSqlServer(connectionString).UseChangeTrackingProxies()))
         using (var objectSpace = objectSpaceProvider.CreateUpdatingObjectSpace(true)) {
-            new Updater(objectSpace).UpdateDatabase();
+            new Updater((EFCoreObjectSpace)objectSpace).UpdateDatabase();
         }
     }
     ```
@@ -97,7 +97,7 @@ This example demonstrates how to access data protected by the [Security System](
             // The XAF way:
         foreach(Employee employee in securedObjectSpace.GetObjects<Employee>()) {
             stringBuilder.Append(string.Format("Full name: {0}\n", employee.FullName));
-            if(security.CanRead(employee, nameof(Department))) {
+            if(security.CanRead(securedObjectSpace, employee, nameof(Employee.Department))) {
                 stringBuilder.Append(string.Format("Department: {0}\n", employee.Department.Title));
             }
             else {

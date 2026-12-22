@@ -4,8 +4,8 @@ This example demonstrates how to access data protected by the [Security System](
 
 ### Prerequisites
 
-- [Visual Studio 2022 v17.0+](https://visualstudio.microsoft.com/vs/)
-- [.NET SDK 6.0+](https://dotnet.microsoft.com/download/dotnet-core)
+- [Visual Studio 2026](https://visualstudio.microsoft.com/vs/)
+- [.NET SDK 11.0+](https://dotnet.microsoft.com/download/dotnet-core)
 - [Download and run our Unified Component Installer](https://www.devexpress.com/Products/Try/) or add [NuGet feed URL](https://docs.devexpress.com/GeneralInformation/116042/installation/install-devexpress-controls-using-nuget-packages/obtain-your-nuget-feed-url) to Visual Studio NuGet feeds.
   
   *We recommend that you select all products when you run the DevExpress installer. The installer registers local NuGet package sources and item / project templates required for these tutorials. You can uninstall unnecessary components later.*
@@ -17,13 +17,13 @@ This example demonstrates how to access data protected by the [Security System](
 
 ## Step 1: Initialize Data Store and XAF's Security System
 
-1. Create a new .NET 6 WinForms application or use an existing application.
+1. Create a new .NET 11 WinForms application or use an existing application.
 2. Add DevExpress NuGet packages to your project:
 
     ```xml
-    <PackageReference Include="DevExpress.Win.Grid" Version="22.2.3" />
-    <PackageReference Include="DevExpress.Persistent.BaseImpl.Xpo" Version="22.2.3" />
-    <PackageReference Include="DevExpress.ExpressApp.Security.Xpo" Version="22.2.3" />
+    <PackageReference Include="DevExpress.Win.Grid" Version="26.2.3" />
+    <PackageReference Include="DevExpress.Persistent.BaseImpl.Xpo" Version="26.2.3" />
+    <PackageReference Include="DevExpress.ExpressApp.Security.Xpo" Version="26.2.3" />
     ```
 3. Open the application configuration file (_App.config_). Add the following line to this file.
     
@@ -163,7 +163,7 @@ This example demonstrates how to access data protected by the [Security System](
         // 
         // The XAF way:
         employeeBindingSource.DataSource = securedObjectSpace.GetObjects<Employee>();
-        newBarButtonItem.Enabled = security.CanCreate<Employee>();
+        newBarButtonItem.Enabled = security.CanCreate<Employee>(securedObjectSpace);
         protectedContentTextEdit = new RepositoryItemProtectedContentTextEdit();
     }
     ```
@@ -174,7 +174,7 @@ This example demonstrates how to access data protected by the [Security System](
     private void GridView_CustomRowCellEdit(object sender, CustomRowCellEditEventArgs e) {
         string fieldName = e.Column.FieldName;
         object targetObject = employeeGridView.GetRow(e.RowHandle);
-        if (!security.CanRead(targetObject, fieldName)) {
+        if (!security.CanRead(securedObjectSpace, targetObject, fieldName)) {
             e.RepositoryItem = protectedContentTextEdit;
         }
     }
@@ -186,7 +186,7 @@ This example demonstrates how to access data protected by the [Security System](
         
     ```csharp
     private void EmployeeGridView_FocusedRowObjectChanged(object sender, FocusedRowObjectChangedEventArgs e) {
-        deleteBarButtonItem.Enabled = security.CanDelete(e.Row);
+        deleteBarButtonItem.Enabled = security.CanDelete(securedObjectSpace, e.Row);
     }
     ```
 4. Delete the current object in the [deleteBarButtonItem.ItemClick](https://docs.devexpress.com/WindowsForms/DevExpress.XtraBars.BarItem.ItemClick) event handler.
@@ -261,7 +261,7 @@ This example demonstrates how to access data protected by the [Security System](
         }
         else {
             employee = securedObjectSpace.GetObject(employee);
-            deleteBarButtonItem.Enabled = security.CanDelete(employee);
+            deleteBarButtonItem.Enabled = security.CanDelete(securedObjectSpace, employee);
         }
         employeeBindingSource.DataSource = employee;
         AddControls();
@@ -299,7 +299,7 @@ This example demonstrates how to access data protected by the [Security System](
         layout.Text = caption;
         Type type = targetObject.GetType();
         BaseEdit control;
-        if(security.CanRead(targetObject, memberName)) {
+        if(security.CanRead(securedObjectSpace, targetObject, memberName)) {
             control = GetControl(type, memberName);
             if(control != null) {
                 control.DataBindings.Add(
@@ -308,7 +308,7 @@ This example demonstrates how to access data protected by the [Security System](
                         DataSourceUpdateMode.OnPropertyChanged
                     )
                 );
-                control.Enabled = security.CanWrite(targetObject, memberName);
+                control.Enabled = security.CanWrite(securedObjectSpace, targetObject, memberName);
             }
         }
         else {

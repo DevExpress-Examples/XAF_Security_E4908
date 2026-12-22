@@ -6,7 +6,7 @@ namespace MAUI.Models {
 		[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
 		public Guid ID { get; set; }
 		public string Title { get; set; }
-		public string Content { get; set; }
+		public string PostContent { get; set; }
 		
 	}
 }

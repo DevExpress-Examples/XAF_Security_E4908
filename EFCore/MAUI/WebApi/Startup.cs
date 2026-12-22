@@ -102,7 +102,7 @@ public class Startup {
         services.AddXafReportingCore(options => {
             options.ReportDataType = typeof(ReportDataV2);
         });
-        services.AddDbContextFactory<WebAPIAuditingDbContext>((serviceProvider, options) => {
+        services.AddAuditHistoryDbContextFactory<WebAPIAuditingDbContext>((serviceProvider, options) => {
             string connectionString = Configuration.GetConnectionString("ConnectionString");
             options.UseSqlServer(connectionString);
             options.UseChangeTrackingProxies();

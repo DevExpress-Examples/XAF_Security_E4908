@@ -3,6 +3,7 @@ using DevExpress.ExpressApp.Core;
 using DevExpress.ExpressApp.Security;
 using DevExpress.ExpressApp.Security.Authentication;
 using DevExpress.ExpressApp.Security.Authentication.ClientServer;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -54,6 +55,11 @@ public class AuthenticationController : ControllerBase {
             return Unauthorized("User name or password is incorrect.");
         }
     }
+
+    [Authorize]
+    [HttpGet(nameof(AntiforgeryToken))]
+    public IActionResult AntiforgeryToken([FromServices] IAntiforgery antiforgery)
+        => Ok(antiforgery.GetAndStoreTokens(HttpContext).RequestToken);
 
     [HttpPost(nameof(LogoutAsync))]
     public async Task LogoutAsync() {

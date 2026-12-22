@@ -3,10 +3,10 @@ You will also see how to execute Create, Write, and Delete data operations and t
 
 ## Prerequisites
 
-- [Visual Studio 2022 v17.0+](https://visualstudio.microsoft.com/vs/) with the following workloads:
+- [Visual Studio 2026](https://visualstudio.microsoft.com/vs/) with the following workloads:
   - **ASP.NET and web development**
   - **.NET Core cross-platform development**
-- [.NET SDK 6.0+](https://dotnet.microsoft.com/download/dotnet-core)
+- [.NET SDK 11.0+](https://dotnet.microsoft.com/download/dotnet-core)
 - Download and run the [Unified Component Installer](https://www.devexpress.com/Products/Try/) or add [NuGet feed URL](https://docs.devexpress.com/GeneralInformation/116042/installation/install-devexpress-controls-using-nuget-packages/obtain-your-nuget-feed-url) to Visual Studio NuGet feeds.
   
   *We recommend that you select all products when you run the DevExpress installer. It will register local NuGet package sources and item / project templates required for these tutorials. You can uninstall unnecessary components later.*
@@ -120,7 +120,7 @@ For detailed information about ASP.NET Core application configuration, see [offi
         using var scope = app.Services.CreateScope();
         var updatingObjectSpaceFactory = scope.ServiceProvider.GetRequiredService<IUpdatingObjectSpaceFactory>();
         using var objectSpace = updatingObjectSpaceFactory
-            .CreateUpdatingObjectSpace(typeof(BusinessObjectsLibrary.BusinessObjects.Employee), true));
+            .CreateUpdatingObjectSpace(typeof(BusinessObjectsLibrary.BusinessObjects.Employee), true);
         new Updater(objectSpace).UpdateDatabase();
         return app;
     }

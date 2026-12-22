@@ -30,7 +30,7 @@
                                         FontFamily="Roboto"
                                         FontSize="14"
                                         TextColor="{StaticResource NormalText}"/>
-                                <Label Text="{Binding Content}"
+                                <Label Text="{Binding PostContent}"
                                         LineBreakMode="NoWrap"
                                         Style="{DynamicResource ListItemDetailTextStyle}"
                                         FontFamily="Roboto"

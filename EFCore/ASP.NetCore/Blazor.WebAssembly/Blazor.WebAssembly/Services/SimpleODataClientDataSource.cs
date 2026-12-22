@@ -38,7 +38,7 @@ public class SimpleODataClientDataSource : GridCustomDataSource {
 
     public async Task AddOrUpdateAsync(Post instance, bool update = false) {
         if (!update) {
-            await _client.For<Post>().Set(new { instance.Title, instance.Content }).InsertEntryAsync();
+            await _client.For<Post>().Set(new { instance.Title, instance.PostContent }).InsertEntryAsync();
         }
         else {
 

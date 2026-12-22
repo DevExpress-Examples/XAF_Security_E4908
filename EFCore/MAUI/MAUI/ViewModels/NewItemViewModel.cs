@@ -39,7 +39,7 @@ namespace MAUI.ViewModels {
 		async void OnSave() {
 			await DataStore.AddItemAsync(new Post() {
 				Title = Title,
-				Content = Content
+				PostContent = Content
 			});
 			
 			await Navigation.NavigateToAsync<ItemsViewModel>();

@@ -12,10 +12,10 @@ The application works with blog post data. It authenticates a user, determines h
 
 ## Prerequisites
 
-- [Visual Studio 2022 v17.0+](https://visualstudio.microsoft.com/vs/)
-- [.NET SDK 6.0+](https://dotnet.microsoft.com/download/dotnet-core)
+- [Visual Studio 2026](https://visualstudio.microsoft.com/vs/)
+- [.NET SDK 11.0+](https://dotnet.microsoft.com/download/dotnet-core)
 - [DevExpress .NET MAUI Project Templates for Visual Studio 2022](https://marketplace.visualstudio.com/items?itemName=DevExpress.MauiVSTemplates2022)
-- [DevExpress Libraries v22.2+](https://www.devexpress.com/Products/Try/). Download and run our **Unified Component Installer**. Make sure to enable the **Cross-Platform .NET App UI & Web API service (XAF)** option in the list of products to install. The installer will register local NuGet package sources and Visual Studio templates required for this tutorial. 
+- [DevExpress Libraries v26.2+](https://www.devexpress.com/Products/Try/). Download and run our **Unified Component Installer**. Make sure to enable the **Cross-Platform .NET App UI & Web API service (XAF)** option in the list of products to install. The installer will register local NuGet package sources and Visual Studio templates required for this tutorial. 
 
 You don't have to use the **DevExpress Unified Component Installer** if you only want to run the example project or use the project as a boilerplate for your application. You can manually register your [NuGet feed URL](https://docs.devexpress.com/GeneralInformation/116042/installation/install-devexpress-controls-using-nuget-packages/obtain-your-nuget-feed-url) in Visual Studio as described in the following article: [Setup Visual Studio's NuGet Package Manager](https://docs.devexpress.com/GeneralInformation/116698/installation/install-devexpress-controls-using-nuget-packages/setup-visual-studios-nuget-package-manager).
   
@@ -50,7 +50,7 @@ You don't have to use the **DevExpress Unified Component Installer** if you only
    "profiles": {
       "WebAPI.WebApi": {
          "commandName": "Project",
-         "dotnetRunMessages": "true",
+         "dotnetRunMessages": true,
          "launchBrowser": true,
          "launchUrl": "swagger",
          "applicationUrl": "https://localhost:5001;http://localhost:5000",
@@ -73,7 +73,7 @@ For more information, refer to the following DevExpress help topic: [Create a St
    [VisibleInReports]
    public class Post : BaseObject {
       public virtual string Title { get; set; }
-      public virtual string Content { get; set; }
+      public virtual string PostContent { get; set; }
       public virtual ApplicationUser Author { get; set; }
       public override void OnCreated() {
          base.OnCreated();
@@ -175,11 +175,11 @@ public void ConfigureServices(IServiceCollection services) {
          //sample posts
          var post = ObjectSpace.CreateObject<Post>();
          post.Title = "Hello World";
-         post.Content = "This is a FREE API for everybody";
+         post.PostContent = "This is a FREE API for everybody";
          post.Author=editorUser;
          post = ObjectSpace.CreateObject<Post>();
          post.Title = "Hello MAUI";
-         post.Content = "Please smash the like button to help our videos get  discovered";
+         post.PostContent = "Please smash the like button to help our videos get  discovered";
          post.Author=editorUser;
      }
    ```
@@ -289,7 +289,7 @@ At this point, you can run your Web API service and use the Swagger interface to
        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
        public Guid ID { get; set; }
        public string Title { get; set; }
-       public string Content { get; set; }    
+       public string PostContent { get; set; }    
    }
    ```
 
@@ -532,7 +532,7 @@ Once logged in, you will see the predefined posts displayed in a list view.
          Post = await DataStore.GetItemAsync(itemId);
          Id = Post.ID;
          Title = Post.Title;
-         Content = Post.Content;
+         Content = Post.PostContent;
          
       }
       catch (Exception e) {
@@ -604,7 +604,8 @@ Once logged in, you will see the predefined posts displayed in a list view.
    public IActionResult CanCreate(string typeName) {
        var strategy = (SecurityStrategy)_securityProvider.GetSecurity();
        var objectType = strategy.TypesInfo.PersistentTypes.First(info => info.Name  == typeName).Type;
-       return Ok(strategy.CanCreate(objectType));
+       using var objectSpace = _securedObjectSpaceFactory.CreateObjectSpace(objectType);
+       return Ok(strategy.CanCreate(objectType, objectSpace));
    }
    ```
 
@@ -695,7 +696,7 @@ Once logged in, you will see the predefined posts displayed in a list view.
        post = objectSpace.GetObject(post);
        var photo = post.Author.Photo.MediaResource.MediaData;
        await System.IO.File.WriteAllTextAsync($"{post.ID}",
-           JsonSerializer.Serialize(new { photo, post.Title, post.Content, post.Author.UserName }));
+           JsonSerializer.Serialize(new { photo, post.Title, post.PostContent, post.Author.UserName }));
        return Ok();
    }
    ```
