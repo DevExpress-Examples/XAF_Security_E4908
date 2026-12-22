@@ -12,9 +12,9 @@ The application works with blog post data. It authenticates a user (looks for av
 
 ## Prerequisites
 
-- [Visual Studio 2022 v17.0+](https://visualstudio.microsoft.com/vs/)
-- [.NET SDK 6.0+](https://dotnet.microsoft.com/download/dotnet-core)
-- [DevExpress Libraries v22.2+](https://www.devexpress.com/Products/Try/). Download and run our **Unified Component Installer**. Make sure to enable the **Cross-Platform .NET App UI & Web API service (XAF)** option in the list of products to install. The installer will register local NuGet package sources and Visual Studio templates required for this tutorial.
+- [Visual Studio 2026](https://visualstudio.microsoft.com/vs/)
+- [.NET SDK 11.0+](https://dotnet.microsoft.com/download/dotnet-core)
+- [DevExpress Libraries v26.2+](https://www.devexpress.com/Products/Try/). Download and run our **Unified Component Installer**. Make sure to enable the **Cross-Platform .NET App UI & Web API service (XAF)** option in the list of products to install. The installer will register local NuGet package sources and Visual Studio templates required for this tutorial.
 
 You don't have to use the **DevExpress Unified Component Installer** if you simply want to run the example project or use the project as a boilerplate for your application. You can manually register your [NuGet feed URL](https://docs.devexpress.com/GeneralInformation/116042/installation/install-devexpress-controls-using-nuget-packages/obtain-your-nuget-feed-url) in Visual Studio as described in the following article: [Setup Visual Studio's NuGet Package Manager](https://docs.devexpress.com/GeneralInformation/116698/installation/install-devexpress-controls-using-nuget-packages/setup-visual-studios-nuget-package-manager).
   
@@ -238,21 +238,18 @@ public void ConfigureServices(IServiceCollection services) {
    _API/Security/AuthenticationController.cs_:
    ```cs
    [HttpPost(nameof(LoginAsync))]
-   [SwaggerOperation("Checks if the user with the specified logon parameters exists in the database. If a user exists, authenticates this user.", "Refer to the following help topic for more information on authentication methods in the XAF Security System: <a href='https://docs.devexpress.com/eXpressAppFramework/119064/data-security-and-safety/security-system/authentication'>Authentication</a>.")]
-   public async Task<ActionResult> LoginAsync([FromBody] [SwaggerRequestBody(@"For example: <br /> { ""userName"": ""Admin"", ""password"": """" }")]
-      AuthenticationStandardLogonParameters logonParameters) {
-      try {
-         var user=await Task.Run(() => _securityAuthenticationService.Authenticate(logonParameters));
-         if (user == null) return Unauthorized("User name or password is incorrect.");
-         using var objectSpace = _nonSecuredObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationUser>();
-         var userOid = new Guid(user.Claims.First(c => c.Type == ClaimTypes.NameIdentifier).Value);
-         var xafUser = objectSpace.FirstOrDefault<ApplicationUser>(u => u.ID == userOid);
-         (((ClaimsIdentity)user.Identity)!).AddClaims(new[]{new Claim(nameof(ApplicationUser.ID),xafUser.ID.ToString()),new Claim(nameof(ApplicationUser.IsActive),xafUser.IsActive.ToString()), });
-         return new SignInResult(CookieAuthenticationDefaults.AuthenticationScheme,
+   [SwaggerOperation("Checks if the user with the specified logon parameters exists in the database. If it does, authenticates this user.", "Refer to the following help topic for more information on authentication methods in the XAF Security System: <a href='https://docs.devexpress.com/eXpressAppFramework/119064/data-security-and-safety/security-system/authentication'>Authentication</a>.")]
+   public async Task<IActionResult> LoginAsync([FromBody] [SwaggerRequestBody(@"For example: <br /> { ""userName"": ""Admin"", ""password"": """" }")]
+       AuthenticationStandardLogonParameters logonParameters) {
+       try {
+           var user = _securityAuthenticationService.Authenticate(logonParameters);
+           if (user == null) return Unauthorized("User name or password is incorrect.");
+           await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
                user, new AuthenticationProperties { AllowRefresh = true, ExpiresUtc = DateTimeOffset.Now.AddDays(1), IsPersistent = true, });
-      } catch(AuthenticationException) {
-         return Unauthorized("User name or password is incorrect.");
-      }
+           return Ok();
+       } catch(AuthenticationException) {
+           return Unauthorized("User name or password is incorrect.");
+       }
    }
    ```
 
@@ -261,9 +258,8 @@ public void ConfigureServices(IServiceCollection services) {
    _API/Security/AuthenticationController.cs_:
    ```cs
    [HttpPost(nameof(LogoutAsync))]
-   public async Task<SignOutResult> LogoutAsync() {
-      await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-      return new SignOutResult(CookieAuthenticationDefaults.AuthenticationScheme);
+   public async Task LogoutAsync() {
+       await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
    }
    ```
 
@@ -271,17 +267,27 @@ public void ConfigureServices(IServiceCollection services) {
 
    _API/Security/AuthenticationController.cs_:
    ```cs
-   [Authorize][HttpGet(nameof(UserInfo))]
+   [Authorize]
+   [HttpGet(nameof(UserInfo))]
    public ActionResult UserInfo() {
-      if (HttpContext.User.Identity?.IsAuthenticated == null || !HttpContext.User.Identity.IsAuthenticated)
-         return Unauthorized();
-      var claims = ((ClaimsIdentity)HttpContext.User.Identity).Claims.ToArray();
-      return Ok(new {
-         UserName= HttpContext.User.Identity.Name, 
-         ID = claims.First(claim => claim.Type == nameof(ApplicationUser.ID)).Value.ToString(),
-         IsActive = claims.First(claim => claim.Type == nameof(ApplicationUser.IsActive)).Value.ToString()
-      });
+       var xafUser = (ApplicationUser)_securityProvider.GetSecurity().User;
+       return Ok(new {
+           UserName = HttpContext.User.Identity.Name,
+           XafUserId = xafUser.ID,
+           LoginProviderUserId = HttpContext.User.Claims.First(claim => claim.Type == ClaimTypes.NameIdentifier).Value,
+           xafUser.Email
+       });
    }
+   ```
+
+6. Create an `AntiforgeryToken` endpoint. The generated OData endpoints validate an antiforgery token when a request is authenticated with a cookie, so the client needs to obtain this token after a user logs in.
+
+   _API/Security/AuthenticationController.cs_:
+   ```cs
+   [Authorize]
+   [HttpGet(nameof(AntiforgeryToken))]
+   public IActionResult AntiforgeryToken([FromServices] IAntiforgery antiforgery)
+       => Ok(antiforgery.GetAndStoreTokens(HttpContext).RequestToken);
    ```
 
 ### Use Swagger UI to test the Web API service
@@ -306,11 +312,11 @@ At this point, you can run your Web API service and use Swagger interface to aut
 
    ```cmd
    dotnet add package Blazored.LocalStorage --version 4.3.0
-   dotnet add package Microsoft.AspNetCore.Components.WebAssembly.Authentication --version 7.0.4
-   dotnet add package Microsoft.Extensions.Http --version 7.0.0
-   dotnet add package Microsoft.AspNetCore.Components.WebAssembly.Authentication --version 7.0.4
+   dotnet add package Microsoft.AspNetCore.Components.WebAssembly.Authentication --version 10.0.16
+   dotnet add package Microsoft.Extensions.Http --version 10.0.1
+   dotnet add package Microsoft.AspNetCore.Components.WebAssembly.Authentication --version 10.0.16
    dotnet add package Simple.OData.Client --version 6.0.1
-   dotnet add package DevExpress.Blazor --version 22.2.4
+   dotnet add package DevExpress.Blazor --version 26.2.3
    ```
 
 ### Add registration code
@@ -332,7 +338,7 @@ At this point, you can run your Web API service and use Swagger interface to aut
 
    _wwwroot/index.html_:
    ```html
-   <link href="_content/DevExpress.Blazor.Themes/blazing-berry.bs5.css" rel="stylesheet" asp-append-version="true" />
+   <link href="_content/DevExpress.Blazor.Themes/blazing-berry.bs5.min.css" rel="stylesheet" asp-append-version="true" />
    ```
 
 3. Add the following lines to `_Imports.razor`.
@@ -351,16 +357,33 @@ At this point, you can run your Web API service and use Swagger interface to aut
 
 ### Configure cookie-based authentication on the frontend
 
-1. Configure the HTTP client. Modify the `HttpClient` registration code to use the Web API service's base address and add a handler to set the browser's request credentials.
+1. Configure the HTTP client. Modify the `HttpClient` registration code to use the Web API service's base address and add a handler that sets the browser's request credentials and sends the antiforgery token with OData requests.
   
    _Services/CookieHandler.cs_:
    ```cs
    public class CookieHandler : DelegatingHandler {
-         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) {
-            request.SetBrowserRequestCredentials(BrowserRequestCredentials.Include);
-            return await base.SendAsync(request, cancellationToken);
-         }
-      }
+       private static string? _antiforgeryToken;
+
+       protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) {
+           request.SetBrowserRequestCredentials(BrowserRequestCredentials.Include);
+           var path = request.RequestUri!.AbsolutePath;
+           if (path.Contains("/Authentication/Log")) {
+               _antiforgeryToken = null;
+           }
+           else if (path.Contains("/odata/")) {
+               _antiforgeryToken ??= await GetAntiforgeryTokenAsync(request.RequestUri, cancellationToken);
+               request.Headers.Add("RequestVerificationToken", _antiforgeryToken);
+           }
+           return await base.SendAsync(request, cancellationToken);
+       }
+
+       private async Task<string?> GetAntiforgeryTokenAsync(Uri requestUri, CancellationToken cancellationToken) {
+           using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(requestUri, "/api/Authentication/AntiforgeryToken"));
+           request.SetBrowserRequestCredentials(BrowserRequestCredentials.Include);
+           using var response = await base.SendAsync(request, cancellationToken);
+           return response.IsSuccessStatusCode ? await response.Content.ReadAsStringAsync(cancellationToken) : null;
+       }
+   }
    ```
 
    _Program.cs_:
@@ -900,7 +923,8 @@ At this point, you can run your Web API service and use Swagger interface to aut
    public IActionResult CanCreate(string typeName) {
        var strategy = (SecurityStrategy)_securityProvider.GetSecurity();
        var objectType = strategy.TypesInfo.PersistentTypes.First(info => info.Name  == typeName).Type;
-       return Ok(strategy.CanCreate(objectType));
+       using var objectSpace = _securedObjectSpaceFactory.CreateObjectSpace(objectType);
+       return Ok(strategy.CanCreate(objectType, objectSpace));
    }
    ```
 

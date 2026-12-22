@@ -5,10 +5,10 @@ This example demonstrates how to expose your data with [XAF Web API]() and prote
 
 ## Prerequisites
 
-- [Visual Studio 2022 v17.0+](https://visualstudio.microsoft.com/vs/) with the following workloads:
+- [Visual Studio 2026](https://visualstudio.microsoft.com/vs/) with the following workloads:
   - **ASP.NET and web development**
   - **.NET Core cross-platform development**
-- [.NET SDK 6.0+](https://dotnet.microsoft.com/download/dotnet-core)
+- [.NET SDK 11.0+](https://dotnet.microsoft.com/download/dotnet-core)
 - Download and run the [Unified Component Installer](https://www.devexpress.com/Products/Try/) or add [NuGet feed URL](https://docs.devexpress.com/GeneralInformation/116042/installation/install-devexpress-controls-using-nuget-packages/obtain-your-nuget-feed-url) to Visual Studio NuGet feeds.
   
   *We recommend that you select all products when you run the DevExpress installer. It will register local NuGet package sources and item / project templates required for these tutorials. You can uninstall unnecessary components later.*
@@ -22,8 +22,8 @@ This example demonstrates how to expose your data with [XAF Web API]() and prote
 1. Add EFCore DevExpress NuGet packages to your project:
 
     ```xml
-    <PackageReference Include="DevExpress.ExpressApp.EFCore" Version="22.2.3" />
-    <PackageReference Include="DevExpress.Persistent.BaseImpl.EFCore" Version="22.2.3" />
+    <PackageReference Include="DevExpress.ExpressApp.EFCore" Version="26.2.3" />
+    <PackageReference Include="DevExpress.Persistent.BaseImpl.EFCore" Version="26.2.3" />
     ```
 2. Install Entity Framework Core, as described in the [Installing Entity Framework Core](https://docs.microsoft.com/en-us/ef/core/get-started/overview/install) article.
 
@@ -44,7 +44,7 @@ This example demonstrates how to expose your data with [XAF Web API]() and prote
             .OrderBy()
             .SetMaxTop(null)
             .AddRouteComponents(GetEdmModel())
-            .AddRouteComponents("api/odata", new EdmModelBuilder(services).GetEdmModel())
+            .AddRouteComponents("api/odata", new EdmModelBuilder(services).GetEdmModel(), Microsoft.OData.ODataVersion.V401, routeServices => routeServices.ConfigureXafWebApiServices())
         );
         
     var app = builder.Build();
@@ -240,8 +240,8 @@ This example demonstrates how to expose your data with [XAF Web API]() and prote
         using var scope = app.Services.CreateScope();
         var updatingObjectSpaceFactory = scope.ServiceProvider.GetRequiredService<IUpdatingObjectSpaceFactory>();
         using var objectSpace = updatingObjectSpaceFactory
-            .CreateUpdatingObjectSpace(typeof(BusinessObjectsLibrary.BusinessObjects.Employee), true));
-        new Updater(objectSpace).UpdateDatabase();
+            .CreateUpdatingObjectSpace(typeof(BusinessObjectsLibrary.BusinessObjects.Employee), true);
+        new Updater((EFCoreObjectSpace)objectSpace).UpdateDatabase();
         return app;
     }
     ```
@@ -314,7 +314,8 @@ The `Login` method is called when a user clicks the `Login` button on the login 
                     IEnumerable<ObjectPermission> objectPermissions = objectSpace
                         .GetObjects(type, new InOperator(typeInfo.KeyMember.Name, keys))
                         .Cast<object>()
-                        .Select(entity => CreateObjectPermission(entity, typeInfo));
+                        .Select(entity => CreateObjectPermission(typeInfo, entity, objectSpace))
+                        .ToList();
 
                     return Ok(objectPermissions);
                 }
@@ -331,26 +332,26 @@ The `Login` method is called when a user clicks the `Login` button on the login 
 
                 var result = new TypePermission {
                     Key = type.Name,
-                    Create = security.CanCreate(type)
+                    Create = security.CanCreate(type, objectSpace)
                 };
                 foreach(IMemberInfo member in GetPersistentMembers(typeInfo)) {
-                    result.Data.Add(member.Name, security.CanWrite(type, member.Name));
+                    result.Data.Add(member.Name, security.CanWrite(type, objectSpace, member.Name));
                 }
                 return Ok(result);
             }
             return NoContent();
         }
 
-        private ObjectPermission CreateObjectPermission(object entity, ITypeInfo typeInfo) {
+        private ObjectPermission CreateObjectPermission(ITypeInfo typeInfo, object entity, IObjectSpace objectSpace) {
             var objectPermission = new ObjectPermission {
                 Key = typeInfo.KeyMember.GetValue(entity).ToString(),
-                Write = security.CanWrite(entity),
-                Delete = security.CanDelete(entity)
+                Write = security.CanWrite(objectSpace, entity),
+                Delete = security.CanDelete(objectSpace, entity)
             };
             foreach(IMemberInfo member in GetPersistentMembers(typeInfo)) {
                 objectPermission.Data.Add(member.Name, new MemberPermission {
-                    Read = security.CanRead(entity, member.Name),
-                    Write = security.CanWrite(entity, member.Name)
+                    Read = security.CanRead(objectSpace, entity, member.Name),
+                    Write = security.CanWrite(objectSpace, entity, member.Name)
                 });
             }
             return objectPermission;

@@ -1,10 +1,10 @@
 This example demonstrates how to protect your data with the [XAF Security System](https://docs.devexpress.com/eXpressAppFramework/113366/Concepts/Security-System/Security-System-Overview) in the ASP.NET Core MVC web application with the DevExtreme UI.
  
 ## Prerequisites
-- [Visual Studio 2022 v17.0+](https://visualstudio.microsoft.com/vs/) with the following workloads:
+- [Visual Studio 2026](https://visualstudio.microsoft.com/vs/) with the following workloads:
   - **ASP.NET and web development**
   - **.NET Core cross-platform development**
-- [.NET SDK 6.0+](https://dotnet.microsoft.com/download/dotnet-core)
+- [.NET SDK 11.0+](https://dotnet.microsoft.com/download/dotnet-core)
 - Download and run the [Unified Component Installer](https://www.devexpress.com/Products/Try/) or add [NuGet feed URL](https://docs.devexpress.com/GeneralInformation/116042/installation/install-devexpress-controls-using-nuget-packages/obtain-your-nuget-feed-url) to Visual Studio NuGet feeds.
   
   *We recommend that you select all products when you run the DevExpress installer. It will register local NuGet package sources and item / project templates required for these tutorials. You can uninstall unnecessary components later.*
@@ -20,9 +20,9 @@ This example demonstrates how to protect your data with the [XAF Security System
 2. Add DevExpress NuGet packages to your project:
 
     ```xml
-    <PackageReference Include="DevExpress.Persistent.BaseImpl.Xpo" Version="22.2.3" />
-    <PackageReference Include="DevExpress.ExpressApp.Security.Xpo" Version="22.2.3" />
-    <PackageReference Include="DevExtreme.AspNet.Core" Version="22.2.3" />
+    <PackageReference Include="DevExpress.Persistent.BaseImpl.Xpo" Version="26.2.3" />
+    <PackageReference Include="DevExpress.ExpressApp.Security.Xpo" Version="26.2.3" />
+    <PackageReference Include="DevExtreme.AspNet.Core" Version="26.2.3" />
     ```
 3. [Configure](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/?view=aspnetcore-6.0&tabs=windows) the MVC pipelines in the [Program.cs](Program.cs):
     
@@ -419,7 +419,7 @@ public class EmployeesController : Microsoft.AspNetCore.Mvc.Controller {
     public ActionResult GetPermissions(List<Guid> keys, string typeName) {
         ActionResult result = NoContent();
         using(IObjectSpace objectSpace = securityProvider.ObjectSpaceProvider.CreateObjectSpace()) {
-            PermissionHelper permissionHelper = new PermissionHelper(securityProvider.Security);
+            PermissionHelper permissionHelper = new PermissionHelper(securityProvider.Security, objectSpace);
             ITypeInfo typeInfo = objectSpace.TypesInfo.PersistentTypes.FirstOrDefault(t => t.Name == typeName);
             if(typeInfo != null) {
                 IList entityList = objectSpace.GetObjects(typeInfo.Type, new InOperator(typeInfo.KeyMember.Name, keys));
@@ -441,7 +441,7 @@ public class EmployeesController : Microsoft.AspNetCore.Mvc.Controller {
     public IActionResult Index() {
         using(IObjectSpace objectSpace = securityProvider.ObjectSpaceProvider.CreateObjectSpace()) {
             ITypeInfo typeInfo = objectSpace.TypesInfo.PersistentTypes.FirstOrDefault(t => t.Name == typeof(Employee).Name);
-            PermissionHelper permissionHelper = new PermissionHelper(securityProvider.Security);
+            PermissionHelper permissionHelper = new PermissionHelper(securityProvider.Security, objectSpace);
             TypePermission typePermission = permissionHelper.CreateTypePermission(typeInfo);
             return View(typePermission);
         }
@@ -459,10 +459,10 @@ public class EmployeesController : Microsoft.AspNetCore.Mvc.Controller {
     public TypePermission CreateTypePermission(ITypeInfo typeInfo) {
         Type type = typeInfo.Type;
         TypePermission typePermission = new TypePermission();
-        typePermission.Create = Security.CanCreate(type);
+        typePermission.Create = Security.CanCreate(type, ObjectSpace);
         IEnumerable<IMemberInfo> members = GetPersistentMembers(typeInfo);
         foreach(IMemberInfo member in members) {
-            bool writePermission = Security.CanWrite(type, member.Name);
+            bool writePermission = Security.CanWrite(type, ObjectSpace, member.Name);
             typePermission.Data.Add(member.Name, writePermission);
         }
         return typePermission;
@@ -479,8 +479,8 @@ public class EmployeesController : Microsoft.AspNetCore.Mvc.Controller {
     public ObjectPermission CreateObjectPermission(ITypeInfo typeInfo, object entity) {
         ObjectPermission objectPermission = new ObjectPermission();
         objectPermission.Key = typeInfo.KeyMember.GetValue(entity).ToString();
-        objectPermission.Write = Security.CanWrite(entity);
-        objectPermission.Delete = Security.CanDelete(entity);
+        objectPermission.Write = Security.CanWrite(ObjectSpace, entity);
+        objectPermission.Delete = Security.CanDelete(ObjectSpace, entity);
         IEnumerable<IMemberInfo> members = GetPersistentMembers(typeInfo);
         foreach(IMemberInfo member in members) {
             MemberPermission memberPermission = CreateMemberPermission(entity, member);
@@ -495,8 +495,8 @@ public class EmployeesController : Microsoft.AspNetCore.Mvc.Controller {
     ```csharp
     public MemberPermission CreateMemberPermission(object entity, IMemberInfo member) {
         return new MemberPermission {
-            Read = Security.CanRead(entity, member.Name),
-            Write = Security.CanWrite(entity, member.Name)
+            Read = Security.CanRead(ObjectSpace, entity, member.Name),
+            Write = Security.CanWrite(ObjectSpace, entity, member.Name)
         };
     }
     ```    
