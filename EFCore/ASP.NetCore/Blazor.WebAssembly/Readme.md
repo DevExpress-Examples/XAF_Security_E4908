@@ -49,7 +49,7 @@ You don't have to use the **DevExpress Unified Component Installer** if you simp
    "profiles": {
       "WebAPI.WebApi": {
          "commandName": "Project",
-         "dotnetRunMessages": "true",
+         "dotnetRunMessages": true,
          "launchBrowser": true,
          "launchUrl": "swagger",
          "applicationUrl": "https://localhost:5001;http://localhost:5000",
