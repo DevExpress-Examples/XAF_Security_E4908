@@ -201,7 +201,7 @@
 			// tableCell6
 			// 
 			this.tableCell6.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Content]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[PostContent]")});
 			this.tableCell6.Name = "tableCell6";
 			this.tableCell6.StyleName = "DetailData1";
 			this.tableCell6.Weight = 0.3894677734375D;

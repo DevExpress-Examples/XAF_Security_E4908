@@ -73,7 +73,7 @@ For more information, refer to the following DevExpress help topic: [Create a St
    [VisibleInReports]
    public class Post : BaseObject {
       public virtual string Title { get; set; }
-      public virtual string Content { get; set; }
+      public virtual string PostContent { get; set; }
       public virtual ApplicationUser Author { get; set; }
       public override void OnCreated() {
          base.OnCreated();
@@ -175,11 +175,11 @@ public void ConfigureServices(IServiceCollection services) {
          //sample posts
          var post = ObjectSpace.CreateObject<Post>();
          post.Title = "Hello World";
-         post.Content = "This is a FREE API for everybody";
+         post.PostContent = "This is a FREE API for everybody";
          post.Author=editorUser;
          post = ObjectSpace.CreateObject<Post>();
          post.Title = "Hello MAUI";
-         post.Content = "Please smash the like button to help our videos get  discovered";
+         post.PostContent = "Please smash the like button to help our videos get  discovered";
          post.Author=editorUser;
      }
    ```
@@ -289,7 +289,7 @@ At this point, you can run your Web API service and use the Swagger interface to
        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
        public Guid ID { get; set; }
        public string Title { get; set; }
-       public string Content { get; set; }    
+       public string PostContent { get; set; }    
    }
    ```
 
@@ -532,7 +532,7 @@ Once logged in, you will see the predefined posts displayed in a list view.
          Post = await DataStore.GetItemAsync(itemId);
          Id = Post.ID;
          Title = Post.Title;
-         Content = Post.Content;
+         Content = Post.PostContent;
          
       }
       catch (Exception e) {
@@ -695,7 +695,7 @@ Once logged in, you will see the predefined posts displayed in a list view.
        post = objectSpace.GetObject(post);
        var photo = post.Author.Photo.MediaResource.MediaData;
        await System.IO.File.WriteAllTextAsync($"{post.ID}",
-           JsonSerializer.Serialize(new { photo, post.Title, post.Content, post.Author.UserName }));
+           JsonSerializer.Serialize(new { photo, post.Title, post.PostContent, post.Author.UserName }));
        return Ok();
    }
    ```

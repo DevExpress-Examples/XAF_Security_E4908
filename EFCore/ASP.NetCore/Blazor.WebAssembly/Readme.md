@@ -71,7 +71,7 @@ For more information, refer to the following DevExpress help topic: [Create a St
    [VisibleInReports]
    public class Post : BaseObject {
       public virtual string Title { get; set; }
-      public virtual string Content { get; set; }
+      public virtual string PostContent { get; set; }
       public virtual ApplicationUser Author { get; set; }
       public override void OnCreated() {
          base.OnCreated();
@@ -189,11 +189,11 @@ public void ConfigureServices(IServiceCollection services) {
       //sample posts
       var post = ObjectSpace.CreateObject<Post>();
       post.Title = "Hello World";
-      post.Content = "This is a FREE API for everybody";
+      post.PostContent = "This is a FREE API for everybody";
       post.Author=editorUser;
       post = ObjectSpace.CreateObject<Post>();
       post.Title = "Hello Blazor WebAssembly";
-      post.Content = "Please smash the like button to help our videos get discovered";
+      post.PostContent = "Please smash the like button to help our videos get discovered";
       post.Author=editorUser;
    }
    ```
@@ -710,7 +710,7 @@ At this point, you can run your Web API service and use Swagger interface to aut
    public class Post {
       public int PostId { get; set; }
       public string? Title { get; set; }
-      public string? Content { get; set; }
+      public string? PostContent { get; set; }
    }
    ```
 
@@ -776,7 +776,7 @@ At this point, you can run your Web API service and use Swagger interface to aut
       <Columns>
          @*<DxGridSelectionColumn Width="104px" />*@
          <DxGridDataColumn Caption="Title" FieldName="Title"/>
-         <DxGridDataColumn Caption="Content" FieldName="Content"/>
+         <DxGridDataColumn Caption="Content" FieldName="PostContent"/>
       </Columns>
    </DxGrid>
    ```
@@ -930,7 +930,7 @@ At this point, you can run your Web API service and use Swagger interface to aut
 
       public async Task AddOrUpdateAsync(Post instance, bool update = false) {
          if (!update) {
-               await _client.For<Post>().Set(new { instance.Title, instance.Content }).InsertEntryAsync();
+               await _client.For<Post>().Set(new { instance.Title, instance.PostContent }).InsertEntryAsync();
          }
          else {
                await _client.For<Post>().Key(instance.ID).Set(instance).UpdateEntryAsync();
@@ -954,9 +954,9 @@ At this point, you can run your Web API service and use Swagger interface to aut
                   <DxTextBox @bind-Text="((Post)context.EditModel).Title"></DxTextBox>
                </CellEditTemplate>
          </DxGridDataColumn>
-         <DxGridDataColumn Caption="Content" FieldName="Content">
+         <DxGridDataColumn Caption="Content" FieldName="PostContent">
                <CellEditTemplate>
-                  <DxTextBox @bind-Text="((Post)context.EditModel).Content"></DxTextBox>
+                  <DxTextBox @bind-Text="((Post)context.EditModel).PostContent"></DxTextBox>
                </CellEditTemplate>
          </DxGridDataColumn>
          <DxGridDataColumn FieldName="ID" Caption="Photo" AllowSort="false" Width="90px" MinWidth="100" TextAlignment="GridTextAlignment.Center">
@@ -990,7 +990,7 @@ At this point, you can run your Web API service and use Swagger interface to aut
        post = objectSpace.GetObject(post);
        var photo = post.Author.Photo.MediaResource.MediaData;
        await System.IO.File.WriteAllTextAsync($"{post.ID}",
-           JsonSerializer.Serialize(new { photo, post.Title, post.Content, post.Author.UserName }));
+           JsonSerializer.Serialize(new { photo, post.Title, post.PostContent, post.Author.UserName }));
        return Ok();
    }
    ```
