@@ -21,7 +21,7 @@
         </DxGridDataColumn>
         <DxGridDataColumn Caption="Content" FieldName="Content">
             <CellEditTemplate>
-                <DxTextBox @bind-Text="((Post)context.EditModel).Content"></DxTextBox>
+                <DxTextBox @bind-Text="((Post)context.EditModel).PostContent"></DxTextBox>
             </CellEditTemplate>
         </DxGridDataColumn>
         <DxGridDataColumn FieldName="ID" Caption="Photo" AllowSort="false" Width="90px" MinWidth="100" TextAlignment="GridTextAlignment.Center">

@@ -49,7 +49,7 @@ namespace MAUI.ViewModels {
 				Post = await DataStore.GetItemAsync(itemId);
 				Id = Post.ID;
 				Title = Post.Title;
-				Content = Post.Content;
+				Content = Post.PostContent;
 				
 			}
 			catch (Exception e) {
