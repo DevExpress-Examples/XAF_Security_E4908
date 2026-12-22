@@ -28,7 +28,7 @@ builder.Services
         .OrderBy()
         .SetMaxTop(null)
         .AddRouteComponents(GetEdmModel())
-        .AddRouteComponents("api/odata", new EdmModelBuilder(services).GetEdmModel())
+        .AddRouteComponents("api/odata", new EdmModelBuilder(services).GetEdmModel(), Microsoft.OData.ODataVersion.V401, routeServices => routeServices.ConfigureXafWebApiServices())
     );
 
 builder.Services
